@@ -25,6 +25,7 @@ real workflows here.
 | `.github/workflows/publish-prepare.yml` | reusable publish phase 1: `status` (+ outputs) and `build` |
 | `.github/workflows/publish-finish.yml` | reusable publish phase 2: `confirm-pypi → github-release → registry` |
 | `.github/workflows/reconcile.yml` | reusable release reconciler (cron + Publish failure path) |
+| `.github/workflows/scorecard.yml` | reusable OpenSSF Scorecard run (publishes to api.scorecard.dev, uploads SARIF); see the Scorecard section below for its constraints |
 | `.github/workflows/ci.yml` | this repo's own gate: actionlint, shellcheck, script self-tests, `derive_artifacts` unit test |
 | `scripts/ci/state.sh` | publish-state engine (PyPI / GitHub release / MCP registry) and write paths |
 | `scripts/ci/retry.sh` | transient-vs-permanent retry wrapper used by state/reconcile |
@@ -68,7 +69,7 @@ keeps it current thereafter. `README.md` is per-server (not Copier-owned), which
 
 ## The stub contract (what each server keeps)
 
-Each server replaces its six workflows with stubs of the form:
+Each server replaces its seven workflows with stubs of the form:
 
 ```yaml
 jobs:
@@ -120,6 +121,18 @@ that claim points at `vish288/.github` — so the mint fails (warehouse#11096; t
   (`cmd_pypi_fetch`). Because the publishing job is the server's own `publish.yml`, the
   provenance should match; the pilot (R1c) confirms it before rollout.
 
+### `scorecard.yml` runs reusable (unlike PyPI publish)
+
+The Scorecard API verifies the *called workflow file* named in the OIDC certificate, so a
+`scorecard.yml` that lives here and is entered via `workflow_call` publishes fine; PyPI instead
+checks the caller's own workflow, which is why `publish.yml` cannot. The verifier rejects the
+publish unless the `analysis` job has no workflow- or job-level `env`/`defaults`, no `run:` steps,
+no containers/services, a literal `ubuntu` runner, and only the allow-listed actions
+(`actions/checkout`, `ossf/scorecard-action`, `actions/upload-artifact`,
+`github/codeql-action/upload-sarif`). Do not add `cache-mode:` either: it breaks the verifier's
+parser and actionlint 1.7.12 does not know it. Scorecard only runs on a default branch, so the
+publish step can only be proven by the first run on a server after fan-out.
+
 ## Versioning
 
 Tags are semver only (`vX.Y.Z`) and never move; there is no floating major tag. Servers pin the
@@ -134,7 +147,7 @@ bumps the major (`v2.0.0`).
 ## Copier template
 
 The `template/` directory is a [Copier](https://copier.readthedocs.io) template that renders the
-~20 non-runtime files every server must carry: the six workflow stubs, `Dockerfile`,
+~20 non-runtime files every server must carry: the seven workflow stubs, `Dockerfile`,
 `.github/dependabot.yml`, `LICENSE`, `.gitignore`, `.dockerignore`, `ruff.toml` and the
 `.copier-answers.yml` tracker. `copier.yml` at the repo root declares `_subdirectory: template`,
 so only `template/` is rendered — `copier.yml`, `scripts/` and `tests/` stay out of the output.

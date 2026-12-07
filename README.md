@@ -1,7 +1,7 @@
 # vish288/.github
 
 Shared GitHub Actions for the `mcp-*` servers (`mcp-gitlab`, `mcp-atlassian-extended`,
-`mcp-argocd`, `mcp-coda`). The six workflows below live here once as reusable
+`mcp-argocd`, `mcp-coda`). The workflows below live here once as reusable
 (`workflow_call`) workflows; each server keeps a thin stub that calls them. A CI fix is now
 one PR here plus a tag bump, instead of the same change landing in four repos.
 
@@ -16,6 +16,7 @@ one PR here plus a tag bump, instead of the same change landing in four repos.
 | `publish-prepare.yml` | — (called by the server's `publish.yml` stub) | `dry_run` → outputs `pypi`/`release`/`registry` |
 | `publish-finish.yml` | — (called by the server's `publish.yml` stub) | `dry_run`, `fail_at`, `pypi_state` |
 | `reconcile.yml` | schedule + `workflow_run` of Publish + dispatch | — |
+| `scorecard.yml` | weekly schedule, push to main, `branch_protection_rule` | — |
 
 PyPI trusted publishing cannot run inside a reusable workflow (PyPI checks the OIDC
 `job_workflow_ref`), so the `pypa/gh-action-pypi-publish` job stays a top-level job in the
@@ -62,7 +63,7 @@ PyPI trusted-publishing requirement.
 ## Copier template
 
 `template/` is a [Copier](https://copier.readthedocs.io) template that renders the non-runtime
-files every server carries — the six workflow stubs, `Dockerfile`, `dependabot.yml`, `LICENSE`,
+files every server carries — the seven workflow stubs, `Dockerfile`, `dependabot.yml`, `LICENSE`,
 `.gitignore`, `.dockerignore` and `ruff.toml` — from four answers (`service`, `coverage_min`,
 `pyright`, `llms_split_marker`). One template release updates all four servers' stubs and their
 SHA pins in one command.
