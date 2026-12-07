@@ -4,8 +4,9 @@ name: Scorecard
 # uploads SARIF to code scanning. Called from each server's stub on a weekly schedule, on push
 # to main and on branch_protection_rule. The publish verifier rejects the run unless this job
 # has no workflow- or job-level env/defaults, no `run:` steps, no containers/services, a
-# literal ubuntu runner, and only the allow-listed actions below -- keep it that way, and do
-# not add `cache-mode:` (it breaks the verifier's parser).
+# literal ubuntu runner, and only the allow-listed actions below -- keep it that way.
+# Upstream's example sets `cache-mode: none`; it is left out here because actionlint 1.7.12
+# (this repo's gate) does not know the key. Add it once actionlint does.
 on:
   workflow_call:
 

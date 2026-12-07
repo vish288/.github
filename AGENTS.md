@@ -129,8 +129,9 @@ checks the caller's own workflow, which is why `publish.yml` cannot. The verifie
 publish unless the `analysis` job has no workflow- or job-level `env`/`defaults`, no `run:` steps,
 no containers/services, a literal `ubuntu` runner, and only the allow-listed actions
 (`actions/checkout`, `ossf/scorecard-action`, `actions/upload-artifact`,
-`github/codeql-action/upload-sarif`). Do not add `cache-mode:` either: it breaks the verifier's
-parser and actionlint 1.7.12 does not know it. Scorecard only runs on a default branch, so the
+`github/codeql-action/upload-sarif`). Upstream's example also sets `cache-mode: none`; it is left
+out here because actionlint 1.7.12 (this repo's gate) does not know the key. Add it once
+actionlint supports it. Scorecard only runs on a default branch, so the
 publish step can only be proven by the first run on a server after fan-out.
 
 ## Versioning
